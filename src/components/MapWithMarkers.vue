@@ -1,6 +1,7 @@
 <template>
   <div class="map-container">
     <GoogleMap
+      ref="mapRef"
       :api-key="apiKey"
       :map-id="mapId"
       class="google-map"
@@ -8,6 +9,7 @@
       :zoom="zoom"
       :disable-default-ui="true"
       :zoom-control="true"
+      @idle="rememberView"
     >
       <AdvancedMarker
         v-for="(marker, index) in markers"
@@ -98,6 +100,7 @@
 import { ref, onMounted, computed } from 'vue'
 import { GoogleMap, AdvancedMarker, InfoWindow, Polyline } from 'vue3-google-map'
 import { useGeolocation } from '../composables/useGeolocation'
+import { useMapView } from '../composables/useMapView'
 
 const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY
 const mapId = import.meta.env.VITE_GOOGLE_MAPS_MAP_ID
@@ -108,13 +111,24 @@ const props = defineProps({
   infoWindowContentFormatter: { type: Function, required: true },
   infoWindowAction: { type: Function, default: null },
   path: { type: Array, default: null },
+  // Identifies the map so its view is restored when navigating back to it
+  viewKey: { type: String, required: true },
 })
 
 const DEFAULT_CENTER = { lat: 41.641184, lng: -0.894032 }
 const MAX_DISTANCE_FROM_CENTER_KM = 30
 
-const center = ref({ ...DEFAULT_CENTER })
-const zoom = ref(16)
+const mapView = useMapView(props.viewKey)
+const center = ref(mapView.saved?.center ?? { ...DEFAULT_CENTER })
+const zoom = ref(mapView.saved?.zoom ?? 16)
+const mapRef = ref(null)
+
+const rememberView = () => {
+  const map = mapRef.value?.map
+  if (!map) return
+  const { lat, lng } = map.getCenter().toJSON()
+  mapView.save({ center: { lat, lng }, zoom: map.getZoom() })
+}
 const { coords, getPosition } = useGeolocation()
 
 const currentPosition = computed(() => coords.value)
@@ -169,7 +183,8 @@ const goToInfoWindowAction = (marker) => {
 onMounted(async () => {
   try {
     const pos = await getPosition()
-    if (pos) {
+    // Returning to a map keeps the user's previous view instead of re-centering
+    if (pos && !mapView.saved) {
       const distanceFromCenter = calculateDistanceKm(pos, DEFAULT_CENTER)
       if (distanceFromCenter <= MAX_DISTANCE_FROM_CENTER_KM) {
         center.value = pos

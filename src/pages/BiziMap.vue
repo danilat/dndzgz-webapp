@@ -2,6 +2,7 @@
   <q-page class="flex flex-center column no-wrap">
     <MapHeader title="Bizi" class="full-width" />
     <MapWithMarkers
+      view-key="bizi"
       v-if="stations.length > 0"
       icon="marker-bizi.png"
       :markers="stations"
