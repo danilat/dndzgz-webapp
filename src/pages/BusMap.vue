@@ -2,6 +2,7 @@
   <q-page class="flex flex-center column no-wrap">
     <MapHeader title="Autobuses" class="full-width" />
     <MapWithMarkers
+      view-key="bus"
       v-if="stations.length > 0"
       icon="marker-bus.png"
       :markers="stations"
