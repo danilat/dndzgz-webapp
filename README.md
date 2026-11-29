@@ -70,6 +70,10 @@ npm run build
 
 ### Deploy to Netlify
 
+Run the **Deploy to Netlify** workflow from the GitHub Actions tab. It builds `main` on the Node version in `.nvmrc`, runs the tests and deploys to production. It needs the `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID` repository secrets.
+
+From a local machine, after `npm run build`:
+
 ```bash
 npm run deploy
 ```
