@@ -23,12 +23,12 @@
     "pinia": "^3.0.4",
     "quasar": "^2.16.0",
     "vue": "^3.5.22",
-    "vue-router": "^4.0.0",
+    "vue-router": "^5.5.3",
     "vue3-google-map": "^0.27.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.14.0",
-    "@quasar/app-vite": "^2.1.0",
+    "@quasar/app-vite": "^3.10.4",
     "@vitest/coverage-v8": "^4.0.17",
     "@vue/eslint-config-prettier": "^10.1.0",
     "@vue/test-utils": "^2.4.6",
@@ -37,7 +37,7 @@
     "eslint-plugin-vue": "^10.4.0",
     "globals": "^16.4.0",
     "jsdom": "^27.4.0",
-    "netlify-cli": "^23.13.3",
+    "netlify-cli": "^27.20.1",
     "postcss": "^8.4.14",
     "prettier": "^3.3.3",
     "vite-plugin-checker": "^0.11.0",
@@ -45,8 +45,7 @@
     "vue-eslint-parser": "^10.2.0"
   },
   "engines": {
-    "node": "^28 || ^26 || ^24 || ^22 || ^20",
-    "npm": ">= 6.13.4",
-    "yarn": ">= 1.21.1"
+    "node": "^28 || ^26 || ^24 || ^22.22.0",
+    "npm": ">= 10"
   }
 }

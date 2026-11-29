@@ -33,7 +33,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import MapHeader from 'components/MapHeader.vue'
+import MapHeader from '@/components/MapHeader.vue'
 import { retrieveAllFavorites } from '../services/data'
 
 const favorites = ref([])

@@ -1,7 +1,7 @@
 // Configuration for your app
 // https://v2.quasar.dev/quasar-cli-vite/quasar-config-file
 
-import { defineConfig } from '#q-app/wrappers'
+import { defineConfig } from '#q-app'
 
 export default defineConfig((/* ctx */) => {
   return {
@@ -35,6 +35,12 @@ export default defineConfig((/* ctx */) => {
       target: {
         browser: ['es2022', 'firefox115', 'chrome115', 'safari14'],
         node: 'node20',
+      },
+
+      // Expose VITE_* variables (e.g. VITE_GOOGLE_MAPS_API_KEY) to the client;
+      // app-vite 3 defaults to the QCLI_ prefix
+      env: {
+        clientPrefix: 'VITE_',
       },
 
       vueRouterMode: 'hash', // available values: 'hash', 'history'
