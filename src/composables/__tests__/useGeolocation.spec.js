@@ -25,6 +25,18 @@ describe('useGeolocation', () => {
       const position = await getPosition()
       expect(position).toEqual({ lat: a_latitude, lng: a_longitude })
     })
+
+    it('reuses the last position unless asked to refresh it', async () => {
+      let latitude = a_latitude
+      navigator.geolocation.getCurrentPosition.mockImplementation((success) => {
+        success({ coords: { latitude, longitude: a_longitude } })
+      })
+      await getPosition()
+      latitude = 41.7
+
+      expect((await getPosition()).lat).toBe(a_latitude)
+      expect((await getPosition({ refresh: true })).lat).toBe(41.7)
+    })
   })
 
   describe('when is not ok', () => {

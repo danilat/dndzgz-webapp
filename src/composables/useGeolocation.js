@@ -4,9 +4,10 @@ export function useGeolocation() {
   const coords = ref(null)
   const error = ref(null)
 
-  const getPosition = () => {
+  // refresh: ask the device again instead of reusing the last known position
+  const getPosition = ({ refresh = false } = {}) => {
     return new Promise((resolve, reject) => {
-      if (coords.value) {
+      if (coords.value && !refresh) {
         resolve(coords.value)
         return
       }

@@ -64,6 +64,21 @@
         </template>
       </AdvancedMarker>
 
+      <CustomControl position="RIGHT_BOTTOM">
+        <q-btn
+          round
+          color="white"
+          text-color="grey-8"
+          icon="my_location"
+          class="center-on-me"
+          aria-label="Centrar en mi posición"
+          :loading="locating"
+          @click="centerOnMe"
+        >
+          <q-tooltip>Centrar en mi posición</q-tooltip>
+        </q-btn>
+      </CustomControl>
+
       <Polyline
         v-if="path"
         :options="{
@@ -98,7 +113,8 @@
 
 <script setup>
 import { ref, onMounted, computed } from 'vue'
-import { GoogleMap, AdvancedMarker, InfoWindow, Polyline } from 'vue3-google-map'
+import { useQuasar } from 'quasar'
+import { GoogleMap, AdvancedMarker, InfoWindow, Polyline, CustomControl } from 'vue3-google-map'
 import { useGeolocation } from '../composables/useGeolocation'
 import { useMapView } from '../composables/useMapView'
 
@@ -125,12 +141,18 @@ const rememberView = () => {
   const map = mapRef.value?.map
   if (!map) return
   const { lat, lng } = map.getCenter().toJSON()
-  mapView.save({ center: { lat, lng }, zoom: map.getZoom() })
+  // Keep the bound center/zoom in sync with the map so setting them again
+  // (e.g. centering on the user twice) always moves the map
+  center.value = { lat, lng }
+  zoom.value = map.getZoom()
+  mapView.save({ center: center.value, zoom: zoom.value })
 }
 const { coords, getPosition } = useGeolocation()
 
 const currentPosition = computed(() => coords.value)
 const showTooFarDialog = ref(false)
+const locating = ref(false)
+const $q = useQuasar()
 
 const infoWindow = ref({
   opened: false,
@@ -168,6 +190,25 @@ const showMarkerInfo = (index) => {
   infoWindow.value.opened = true
 }
 
+const isNearZaragoza = (pos) => calculateDistanceKm(pos, DEFAULT_CENTER) <= MAX_DISTANCE_FROM_CENTER_KM
+
+const centerOnMe = async () => {
+  locating.value = true
+  try {
+    const pos = await getPosition({ refresh: true })
+    if (isNearZaragoza(pos)) {
+      center.value = pos
+      zoom.value = 16
+    } else {
+      showTooFarDialog.value = true
+    }
+  } catch (err) {
+    $q.notify({ type: 'negative', message: err.message })
+  } finally {
+    locating.value = false
+  }
+}
+
 const closeInfoWindow = () => {
   infoWindow.value.opened = false
 }
@@ -183,8 +224,7 @@ onMounted(async () => {
     const pos = await getPosition()
     // Returning to a map keeps the user's previous view instead of re-centering
     if (pos && !mapView.saved) {
-      const distanceFromCenter = calculateDistanceKm(pos, DEFAULT_CENTER)
-      if (distanceFromCenter <= MAX_DISTANCE_FROM_CENTER_KM) {
+      if (isNearZaragoza(pos)) {
         center.value = pos
       } else {
         showTooFarDialog.value = true
@@ -201,6 +241,9 @@ onMounted(async () => {
   width: 100%;
   height: 80vh; /* Adjust height as needed */
   position: relative;
+}
+.center-on-me {
+  margin: 0 10px 10px 0;
 }
 .google-map {
   width: 100%;
