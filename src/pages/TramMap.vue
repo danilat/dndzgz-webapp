@@ -2,7 +2,6 @@
   <q-page class="flex flex-center column no-wrap">
     <MapHeader title="Tranvía" class="full-width" />
     <MapWithMarkers
-      view-key="tram"
       v-if="stations.length > 0"
       icon="marker-tram.png"
       :markers="stations"
