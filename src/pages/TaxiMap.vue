@@ -17,8 +17,8 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import MapHeader from 'components/MapHeader.vue'
-import MapWithMarkers from 'components/MapWithMarkers.vue'
+import MapHeader from '@/components/MapHeader.vue'
+import MapWithMarkers from '@/components/MapWithMarkers.vue'
 import { retrieveAllTaxiStops } from '../services/data'
 
 const stations = ref([])

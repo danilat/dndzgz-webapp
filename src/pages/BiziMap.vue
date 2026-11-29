@@ -18,8 +18,8 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import MapHeader from 'components/MapHeader.vue'
-import MapWithMarkers from 'components/MapWithMarkers.vue'
+import MapHeader from '@/components/MapHeader.vue'
+import MapWithMarkers from '@/components/MapWithMarkers.vue'
 import { retrieveAllBiziStations } from '../services/data'
 
 const stations = ref([])
