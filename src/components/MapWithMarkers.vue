@@ -2,23 +2,27 @@
   <div class="map-container">
     <GoogleMap
       :api-key="apiKey"
+      :map-id="mapId"
       class="google-map"
       :center="center"
       :zoom="zoom"
       :disable-default-ui="true"
       :zoom-control="true"
     >
-      <Marker
+      <AdvancedMarker
         v-for="(marker, index) in markers"
         :key="marker.id || index"
         :options="{
-          position: marker,
+          position: { lat: marker.lat, lng: marker.lng },
           title: marker.title,
-          icon: icon,
-          clickable: true,
+          gmpClickable: true,
         }"
         @click="showMarkerInfo(index)"
-      />
+      >
+        <template #content>
+          <img :src="icon" :alt="marker.title" />
+        </template>
+      </AdvancedMarker>
 
       <InfoWindow
         v-if="infoWindow.opened"
@@ -44,16 +48,19 @@
         </div>
       </InfoWindow>
 
-      <Marker
+      <AdvancedMarker
         v-if="currentPosition"
         :options="{
           position: currentPosition,
           title: 'Tu posición',
-          icon: 'https://maps.google.com/mapfiles/ms/icons/blue-dot.png',
-          clickable: true,
+          gmpClickable: true,
         }"
         @click="center = currentPosition"
-      />
+      >
+        <template #content>
+          <img src="https://maps.google.com/mapfiles/ms/icons/blue-dot.png" alt="Tu posición" />
+        </template>
+      </AdvancedMarker>
 
       <Polyline
         v-if="path"
@@ -89,10 +96,11 @@
 
 <script setup>
 import { ref, onMounted, computed } from 'vue'
-import { GoogleMap, Marker, InfoWindow, Polyline } from 'vue3-google-map'
+import { GoogleMap, AdvancedMarker, InfoWindow, Polyline } from 'vue3-google-map'
 import { useGeolocation } from '../composables/useGeolocation'
 
 const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY
+const mapId = import.meta.env.VITE_GOOGLE_MAPS_MAP_ID
 
 const props = defineProps({
   markers: { type: Array, required: true },
