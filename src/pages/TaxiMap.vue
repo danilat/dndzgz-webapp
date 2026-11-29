@@ -2,7 +2,6 @@
   <q-page class="flex flex-center column no-wrap">
     <MapHeader title="Taxi" class="full-width" />
     <MapWithMarkers
-      view-key="taxi"
       v-if="stations.length > 0"
       icon="marker-taxis.png"
       :markers="stations"

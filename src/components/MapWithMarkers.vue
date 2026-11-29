@@ -111,14 +111,12 @@ const props = defineProps({
   infoWindowContentFormatter: { type: Function, required: true },
   infoWindowAction: { type: Function, default: null },
   path: { type: Array, default: null },
-  // Identifies the map so its view is restored when navigating back to it
-  viewKey: { type: String, required: true },
 })
 
 const DEFAULT_CENTER = { lat: 41.641184, lng: -0.894032 }
 const MAX_DISTANCE_FROM_CENTER_KM = 30
 
-const mapView = useMapView(props.viewKey)
+const mapView = useMapView()
 const center = ref(mapView.saved?.center ?? { ...DEFAULT_CENTER })
 const zoom = ref(mapView.saved?.zoom ?? 16)
 const mapRef = ref(null)
